@@ -1,0 +1,233 @@
+{
+  "feature": "competitions",
+  "source": "base/competitions.luau",
+  "routes": [
+    {
+      "action": "GET:status",
+      "method": "GET",
+      "path": "/v1/{game_uid}/competitions/status",
+      "caller": "user",
+      "request": {
+        "headers": { "Authorization": "Bearer <player-token>" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "season": 2917,
+            "joined": true,
+            "ends_in": 259200,
+            "bracket": 1,
+            "points": 3,
+            "standings": [
+              { "rank": 1, "user": "user_456", "points": 3 }
+            ]
+          },
+          "server_time": 1764300000,
+          "state_version": 1
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        }
+      ],
+      "curl": "curl -sS \"https://api.example.invalid/v1/my-game/competitions/status\" -H \"Authorization: Bearer <player-token>\""
+    },
+    {
+      "action": "POST:join",
+      "method": "POST",
+      "path": "/v1/{game_uid}/competitions/join",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": {}
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "season": 2917,
+            "joined": true,
+            "ends_in": 259200,
+            "bracket": 1,
+            "points": 0,
+            "standings": [{ "rank": 1, "user": "user_456", "points": 0 }]
+          },
+          "server_time": 1764300000,
+          "state_version": 1
+        }
+      },
+      "errors": [
+        {
+          "status": 409,
+          "key": "already_joined",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "already_joined", "message": "you are already in this season" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/competitions/join\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{}'"
+    },
+    {
+      "action": "POST:report_match",
+      "method": "POST",
+      "path": "/v1/{game_uid}/competitions/report_match",
+      "caller": "service",
+      "request": {
+        "headers": {
+          "X-Sapi-Key": "<service-key>",
+          "X-Sapi-User": "user_456",
+          "Content-Type": "application/json"
+        },
+        "body": { "match_id": "m_1001", "result": "win" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "season": 2917,
+            "joined": true,
+            "ends_in": 259200,
+            "bracket": 1,
+            "points": 3,
+            "standings": [{ "rank": 1, "user": "user_456", "points": 3 }],
+            "gained": 3
+          },
+          "server_time": 1764300000,
+          "state_version": 2
+        }
+      },
+      "errors": [
+        {
+          "status": 403,
+          "key": "forbidden",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "forbidden", "message": "match results are reported by the game server" }
+          }
+        },
+        {
+          "status": 400,
+          "key": "bad_request",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "bad_request", "message": "a game server must name the player (X-Sapi-User)" }
+          }
+        },
+        {
+          "status": 409,
+          "key": "not_joined",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "not_joined", "message": "join this season first" }
+          }
+        },
+        {
+          "status": 403,
+          "key": "plan_limit",
+          "envelope": {
+            "ok": false,
+            "error": {
+              "key": "plan_limit",
+              "message": "no more matches count today",
+              "limit": 20,
+              "limit_key": "max_matches_per_day",
+              "upgrade": "https://blazium.games/pricing"
+            }
+          }
+        },
+        {
+          "status": 409,
+          "key": "duplicate_match",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "duplicate_match", "message": "that match was already reported" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/competitions/report_match\" -H \"X-Sapi-Key: <service-key>\" -H \"X-Sapi-User: user_456\" -H \"Content-Type: application/json\" -d '{\"match_id\":\"m_1001\",\"result\":\"win\"}'"
+    },
+    {
+      "action": "POST:claim_season",
+      "method": "POST",
+      "path": "/v1/{game_uid}/competitions/claim_season",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": { "season": 2916 }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "season": 2916,
+            "rank": 1,
+            "reward": { "gems": 10 }
+          },
+          "server_time": 1764300000,
+          "state_version": 3
+        }
+      },
+      "errors": [
+        {
+          "status": 409,
+          "key": "season_running",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "season_running", "message": "that season is still running" }
+          }
+        },
+        {
+          "status": 404,
+          "key": "not_in_season",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "not_in_season", "message": "you did not play that season" }
+          }
+        },
+        {
+          "status": 409,
+          "key": "already_claimed",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "already_claimed", "message": "that season was already claimed" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/competitions/claim_season\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{\"season\":2916}'"
+    }
+  ],
+  "internal_actions": [
+    {
+      "action": "CALL:report_match",
+      "method": "CALL",
+      "target": "competitions/report_match",
+      "body": { "match_id": "m_1001", "result": "win" },
+      "success": { "ok": true, "data": { "season": 2917, "gained": 3 }, "server_time": 1764300000 }
+    },
+    {
+      "action": "CALL:merge",
+      "method": "CALL",
+      "target": "competitions/merge",
+      "body": { "from": "guest_123", "to": "user_456" },
+      "success": { "ok": true, "data": { "merged": true }, "server_time": 1764300000 }
+    }
+  ]
+}

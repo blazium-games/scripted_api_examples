@@ -1,0 +1,160 @@
+{
+  "feature": "chests",
+  "source": "base/chests.luau",
+  "routes": [
+    {
+      "action": "GET:status",
+      "method": "GET",
+      "path": "/v1/{game_uid}/chests/status",
+      "caller": "user",
+      "request": {
+        "headers": { "Authorization": "Bearer <player-token>" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "stars": 15,
+            "milestones": [
+              { "index": 1, "stars": 10, "reward": { "coins": 100 }, "claimed": false, "earned": true },
+              { "index": 2, "stars": 25, "reward": { "coins": 250 }, "claimed": false, "earned": false }
+            ]
+          },
+          "server_time": 1764300000,
+          "state_version": 1
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        }
+      ],
+      "curl": "curl -sS \"https://api.example.invalid/v1/my-game/chests/status\" -H \"Authorization: Bearer <player-token>\""
+    },
+    {
+      "action": "POST:add_stars",
+      "method": "POST",
+      "path": "/v1/{game_uid}/chests/add_stars",
+      "caller": "service",
+      "request": {
+        "headers": {
+          "X-Sapi-Key": "<service-key>",
+          "X-Sapi-User": "user_456",
+          "Content-Type": "application/json"
+        },
+        "body": { "stars": 5 }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "stars": 20,
+            "milestones": [
+              { "index": 1, "stars": 10, "reward": { "coins": 100 }, "claimed": false, "earned": true }
+            ]
+          },
+          "server_time": 1764300000,
+          "state_version": 2
+        }
+      },
+      "errors": [
+        {
+          "status": 403,
+          "key": "forbidden",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "forbidden", "message": "stars are awarded by the game server" }
+          }
+        },
+        {
+          "status": 400,
+          "key": "bad_request",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "bad_request", "message": "a game server must name the player (X-Sapi-User)" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/chests/add_stars\" -H \"X-Sapi-Key: <service-key>\" -H \"X-Sapi-User: user_456\" -H \"Content-Type: application/json\" -d '{\"stars\":5}'"
+    },
+    {
+      "action": "POST:claim",
+      "method": "POST",
+      "path": "/v1/{game_uid}/chests/claim",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": { "milestone": 1 }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "stars": 20,
+            "milestones": [
+              { "index": 1, "stars": 10, "reward": { "coins": 100 }, "claimed": true, "earned": true }
+            ],
+            "reward": { "coins": 100 },
+            "missing": []
+          },
+          "server_time": 1764300000,
+          "state_version": 3
+        }
+      },
+      "errors": [
+        {
+          "status": 404,
+          "key": "unknown_milestone",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unknown_milestone", "message": "no such milestone" }
+          }
+        },
+        {
+          "status": 409,
+          "key": "not_earned",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "not_earned", "message": "not enough stars", "stars": 5, "needed": 10 }
+          }
+        },
+        {
+          "status": 409,
+          "key": "already_claimed",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "already_claimed", "message": "this chest was already opened" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/chests/claim\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{\"milestone\":1}'"
+    }
+  ],
+  "internal_actions": [
+    {
+      "action": "CALL:add_stars",
+      "method": "CALL",
+      "target": "chests/add_stars",
+      "body": { "stars": 5 },
+      "success": { "ok": true, "data": { "stars": 20, "milestones": [] }, "server_time": 1764300000 }
+    },
+    {
+      "action": "CALL:merge",
+      "method": "CALL",
+      "target": "chests/merge",
+      "body": { "from": "guest_123", "to": "user_456" },
+      "success": { "ok": true, "data": { "merged": true }, "server_time": 1764300000 }
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "feature": "daily",
+  "source": "base/daily.luau",
+  "routes": [
+    {
+      "action": "GET:status",
+      "method": "GET",
+      "path": "/v1/{game_uid}/daily/status",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>"
+        }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "claimable": true,
+            "streak": 0,
+            "best": 0,
+            "next_streak": 1,
+            "next_reward": { "coins": 50 },
+            "ladder_index": 1,
+            "next_claim_in": 0,
+            "dispensers": {
+              "free_chest": { "ready": true, "ready_in": 0 }
+            }
+          },
+          "server_time": 1764300000,
+          "state_version": 0
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        }
+      ],
+      "curl": "curl -sS \"https://api.example.invalid/v1/my-game/daily/status\" -H \"Authorization: Bearer <player-token>\""
+    },
+    {
+      "action": "POST:claim",
+      "method": "POST",
+      "path": "/v1/{game_uid}/daily/claim",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": {}
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "claimable": false,
+            "streak": 1,
+            "best": 1,
+            "next_streak": 1,
+            "next_reward": { "coins": 50 },
+            "ladder_index": 1,
+            "next_claim_in": 43200,
+            "dispensers": {
+              "free_chest": { "ready": true, "ready_in": 0 }
+            },
+            "reward": { "coins": 50 },
+            "missing": []
+          },
+          "server_time": 1764300000,
+          "state_version": 1
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        },
+        {
+          "status": 409,
+          "key": "already_claimed",
+          "envelope": {
+            "ok": false,
+            "error": {
+              "key": "already_claimed",
+              "message": "today's reward was already claimed",
+              "next_claim_in": 43200
+            }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/daily/claim\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{}'"
+    },
+    {
+      "action": "POST:dispenser",
+      "method": "POST",
+      "path": "/v1/{game_uid}/daily/dispenser",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": { "id": "free_chest" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "reward": { "coins": 25 },
+            "ready_in": 14400
+          },
+          "server_time": 1764300000,
+          "state_version": 2
+        }
+      },
+      "errors": [
+        {
+          "status": 400,
+          "key": "bad_request",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "bad_request", "message": "id must be a string" }
+          }
+        },
+        {
+          "status": 404,
+          "key": "unknown_dispenser",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unknown_dispenser", "message": "no such dispenser" }
+          }
+        },
+        {
+          "status": 409,
+          "key": "cooling_down",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "cooling_down", "message": "not ready yet", "ready_in": 14390 }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/daily/dispenser\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{\"id\":\"free_chest\"}'"
+    }
+  ],
+  "internal_actions": [
+    {
+      "action": "CALL:merge",
+      "method": "CALL",
+      "target": "daily/merge",
+      "body": { "from": "guest_123", "to": "user_456" },
+      "success": {
+        "ok": true,
+        "data": { "merged": true },
+        "server_time": 1764300000
+      }
+    }
+  ]
+}

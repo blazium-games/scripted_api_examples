@@ -1,0 +1,365 @@
+{
+  "description": "Platform error codes 4300-4324 returned by games_sapi outside script-level router.fail envelopes.",
+  "envelope_schema": {
+    "ok": false,
+    "error": {
+      "code": "integer (4300..4324)",
+      "key": "string",
+      "message": "string",
+      "feature": "string (optional, present on 4323 feature_disabled)"
+    }
+  },
+  "errors": [
+    {
+      "code": 4300,
+      "http_status": 400,
+      "key": "bad_request",
+      "when": "Malformed JSON body, invalid request parameters, or Idempotency-Key exceeding 128 chars.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4300,
+          "key": "bad_request",
+          "message": "the body must be a JSON object"
+        }
+      }
+    },
+    {
+      "code": 4301,
+      "http_status": 404,
+      "key": "unknown_game",
+      "when": "The game_uid path segment does not match an active game.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4301,
+          "key": "unknown_game",
+          "message": "no such game"
+        }
+      }
+    },
+    {
+      "code": 4302,
+      "http_status": 404,
+      "key": "unknown_logic",
+      "when": "The logic file is missing from the active channel pack.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4302,
+          "key": "unknown_logic",
+          "message": "no logic named missing_route"
+        }
+      }
+    },
+    {
+      "code": 4303,
+      "http_status": 405,
+      "key": "method_not_allowed",
+      "when": "HTTP verb is not allowed by the logic manifest's methods array.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4303,
+          "key": "method_not_allowed",
+          "message": "hello does not accept POST"
+        }
+      }
+    },
+    {
+      "code": 4304,
+      "http_status": 401,
+      "key": "unauthorized",
+      "when": "Missing, expired, or invalid Bearer token or service key.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4304,
+          "key": "unauthorized",
+          "message": "this request needs a signed-in player"
+        }
+      }
+    },
+    {
+      "code": 4305,
+      "http_status": 403,
+      "key": "forbidden",
+      "when": "Caller lacks permission (for example a player token calling a service-only route or another user's data).",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4305,
+          "key": "forbidden",
+          "message": "this logic is only for game servers"
+        }
+      }
+    },
+    {
+      "code": 4306,
+      "http_status": 403,
+      "key": "game_disabled",
+      "when": "Scripted API is turned off for the game.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4306,
+          "key": "game_disabled",
+          "message": "scripted api is disabled for this game"
+        }
+      }
+    },
+    {
+      "code": 4307,
+      "http_status": 429,
+      "key": "rate_limited",
+      "when": "Game or player exceeded per-minute concurrency, request rate, or outbound hourly limit (includes Retry-After header).",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4307,
+          "key": "rate_limited",
+          "message": "this game is over its plan's request rate"
+        }
+      }
+    },
+    {
+      "code": 4308,
+      "http_status": 402,
+      "key": "over_plan_limit",
+      "when": "Request exceeded plan storage quota, data_ops_per_request, or outbound_per_request.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4308,
+          "key": "over_plan_limit",
+          "message": "this request used more than 16 data operations"
+        }
+      }
+    },
+    {
+      "code": 4309,
+      "http_status": 503,
+      "key": "pack_loading",
+      "when": "Active pack is currently compiling or loading (includes Retry-After: 2).",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4309,
+          "key": "pack_loading",
+          "message": "no pack is active for this game"
+        }
+      }
+    },
+    {
+      "code": 4310,
+      "http_status": 500,
+      "key": "script_error",
+      "when": "Unhandled Luau runtime error (for example accessing an undeclared scope/bridge or bad argument).",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4310,
+          "key": "script_error",
+          "message": "not_declared: add \"boards\" to uses in the logic table"
+        }
+      }
+    },
+    {
+      "code": 4311,
+      "http_status": 402,
+      "key": "budget_exceeded",
+      "when": "Script exceeded per-request CPU time or Luau VM heap budget for the plan.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4311,
+          "key": "budget_exceeded",
+          "message": "the logic ran past the plan's 250 ms time budget"
+        }
+      }
+    },
+    {
+      "code": 4312,
+      "http_status": 413,
+      "key": "body_too_large",
+      "when": "HTTP request body exceeded the 64 KiB public payload limit.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4312,
+          "key": "body_too_large",
+          "message": "the request body is too large"
+        }
+      }
+    },
+    {
+      "code": 4313,
+      "http_status": 503,
+      "key": "db_unavailable",
+      "when": "Backing key-value storage is temporarily unavailable (includes Retry-After: 2).",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4313,
+          "key": "db_unavailable",
+          "message": "game data is temporarily unavailable"
+        }
+      }
+    },
+    {
+      "code": 4314,
+      "http_status": 503,
+      "key": "lease_held",
+      "when": "Data partition lease is temporarily held by another node (includes Retry-After: 2).",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4314,
+          "key": "lease_held",
+          "message": "partition lease held; retry shortly"
+        }
+      }
+    },
+    {
+      "code": 4315,
+      "http_status": 401,
+      "key": "signature_invalid",
+      "when": "HMAC request signature check failed on a signed logic route.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4315,
+          "key": "signature_invalid",
+          "message": "request signature is invalid or expired"
+        }
+      }
+    },
+    {
+      "code": 4316,
+      "http_status": 401,
+      "key": "anonymous_disabled",
+      "when": "Anonymous traffic attempted when anonymous access is disabled.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4316,
+          "key": "anonymous_disabled",
+          "message": "anonymous requests are disabled for this game"
+        }
+      }
+    },
+    {
+      "code": 4317,
+      "http_status": 400,
+      "key": "channel_unknown",
+      "when": "X-Blazium-Channel names an unknown channel.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4317,
+          "key": "channel_unknown",
+          "message": "no channel named staging"
+        }
+      }
+    },
+    {
+      "code": 4318,
+      "http_status": 409,
+      "key": "idempotency_conflict",
+      "when": "An earlier request with the exact same Idempotency-Key is still in flight.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4318,
+          "key": "idempotency_conflict",
+          "message": "a request with this Idempotency-Key is still running"
+        }
+      }
+    },
+    {
+      "code": 4319,
+      "http_status": 500,
+      "key": "internal",
+      "when": "Unexpected server error inside the runtime.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4319,
+          "key": "internal",
+          "message": "internal error"
+        }
+      }
+    },
+    {
+      "code": 4320,
+      "http_status": 409,
+      "key": "conflict",
+      "when": "Optimistic concurrency conflict while committing writes.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4320,
+          "key": "conflict",
+          "message": "write conflict; retry the request"
+        }
+      }
+    },
+    {
+      "code": 4321,
+      "http_status": 404,
+      "key": "not_found",
+      "when": "HTTP route path does not exist.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4321,
+          "key": "not_found",
+          "message": "no such route"
+        }
+      }
+    },
+    {
+      "code": 4322,
+      "http_status": 503,
+      "key": "service_unavailable",
+      "when": "Service temporarily unavailable or shutting down.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4322,
+          "key": "service_unavailable",
+          "message": "service unavailable"
+        }
+      }
+    },
+    {
+      "code": 4323,
+      "http_status": 403,
+      "key": "feature_disabled",
+      "when": "Target feature or sensitive capability (such as economy or items) is not enabled in Scripted API -> Features.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4323,
+          "key": "feature_disabled",
+          "message": "the economy feature is not enabled for this game",
+          "feature": "economy"
+        }
+      }
+    },
+    {
+      "code": 4324,
+      "http_status": 504,
+      "key": "deadline_exceeded",
+      "when": "Upstream service-to-service call chain exhausted its deadline.",
+      "example": {
+        "ok": false,
+        "error": {
+          "code": 4324,
+          "key": "deadline_exceeded",
+          "message": "the call chain ran out of time"
+        }
+      }
+    }
+  ]
+}

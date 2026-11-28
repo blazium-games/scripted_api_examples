@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LUAU_VERSION: "0.743"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Luau tools (${{ env.LUAU_VERSION }})
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/luau-lang/luau/releases/download/${LUAU_VERSION}/luau-ubuntu.zip" -o /tmp/luau-ubuntu.zip
+          unzip -q -o /tmp/luau-ubuntu.zip -d /tmp/luau-bin
+          chmod +x /tmp/luau-bin/luau-analyze /tmp/luau-bin/luau-compile
+          echo "/tmp/luau-bin" >> "$GITHUB_PATH"
+
+      - name: Luau analyze and compile check
+        # types/sapi.d.luau uses luau-lsp `declare` syntax and is excluded from luau-analyze/luau-compile.
+        # Note: full runtime execution of *.test.luau requires a SapiServer binary (not publicly hosted).
+        run: |
+          set -euo pipefail
+          mapfile -t luau_files < <(find base examples -type f -name '*.luau' ! -name '*.d.luau' | sort)
+          test "${#luau_files[@]}" -gt 0
+          echo "Checking ${#luau_files[@]} .luau files with luau-analyze ${LUAU_VERSION}"
+          luau-analyze "${luau_files[@]}"
+          luau-compile --null "${luau_files[@]}"
+
+      - name: Check payloads, JSON files, and example structure
+        run: python3 scripts/check_payloads.py
+
+      - name: Public safety scan
+        run: python3 scripts/scan_public.py

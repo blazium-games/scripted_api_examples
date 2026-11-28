@@ -1,0 +1,334 @@
+{
+  "feature": "economy",
+  "source": "base/economy.luau",
+  "routes": [
+    {
+      "action": "GET:state",
+      "method": "GET",
+      "path": "/v1/{game_uid}/economy/state",
+      "caller": "user",
+      "request": {
+        "headers": { "Authorization": "Bearer <player-token>" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "wallet": { "coins": 500, "gems": 10 },
+            "owned": { "skin_red": 1 },
+            "boosters": { "bomb_pack": 3 },
+            "equipped": { "skin": "skin_red" },
+            "upgrades": { "speed": 1 },
+            "platform_items": []
+          },
+          "server_time": 1764300000,
+          "state_version": 1
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        }
+      ],
+      "curl": "curl -sS \"https://api.example.invalid/v1/my-game/economy/state\" -H \"Authorization: Bearer <player-token>\""
+    },
+    {
+      "action": "POST:purchase",
+      "method": "POST",
+      "path": "/v1/{game_uid}/economy/purchase",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": { "item_id": "bomb_pack", "quantity": 1 }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "wallet": { "coins": 470, "gems": 10 },
+            "owned": {},
+            "boosters": { "bomb_pack": 3 },
+            "equipped": {},
+            "upgrades": {}
+          },
+          "server_time": 1764300000,
+          "state_version": 2
+        }
+      },
+      "errors": [
+        {
+          "status": 404,
+          "key": "unknown_item",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unknown_item", "message": "no such item" }
+          }
+        },
+        {
+          "status": 409,
+          "key": "already_owned",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "already_owned", "message": "you already own this item" }
+          }
+        },
+        {
+          "status": 402,
+          "key": "insufficient_funds",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "insufficient_funds", "message": "not enough coins", "currency": "coins" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/economy/purchase\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{\"item_id\":\"bomb_pack\",\"quantity\":1}'"
+    },
+    {
+      "action": "POST:consume_booster",
+      "method": "POST",
+      "path": "/v1/{game_uid}/economy/consume_booster",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": { "id": "bomb_pack" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "wallet": { "coins": 470 },
+            "owned": {},
+            "boosters": { "bomb_pack": 2 },
+            "equipped": {},
+            "upgrades": {}
+          },
+          "server_time": 1764300000,
+          "state_version": 3
+        }
+      },
+      "errors": [
+        {
+          "status": 409,
+          "key": "none_left",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "none_left", "message": "you have none of this booster" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/economy/consume_booster\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{\"id\":\"bomb_pack\"}'"
+    },
+    {
+      "action": "POST:equip",
+      "method": "POST",
+      "path": "/v1/{game_uid}/economy/equip",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": { "slot": "skin", "item_id": "skin_red" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "wallet": { "coins": 370 },
+            "owned": { "skin_red": 1 },
+            "boosters": {},
+            "equipped": { "skin": "skin_red" },
+            "upgrades": {}
+          },
+          "server_time": 1764300000,
+          "state_version": 4
+        }
+      },
+      "errors": [
+        {
+          "status": 409,
+          "key": "not_owned",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "not_owned", "message": "you do not own an item for that slot" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/economy/equip\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{\"slot\":\"skin\",\"item_id\":\"skin_red\"}'"
+    },
+    {
+      "action": "POST:upgrade",
+      "method": "POST",
+      "path": "/v1/{game_uid}/economy/upgrade",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": { "id": "speed" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "wallet": { "coins": 320 },
+            "owned": {},
+            "boosters": {},
+            "equipped": {},
+            "upgrades": { "speed": 1 }
+          },
+          "server_time": 1764300000,
+          "state_version": 5
+        }
+      },
+      "errors": [
+        {
+          "status": 404,
+          "key": "unknown_upgrade",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unknown_upgrade", "message": "no such upgrade" }
+          }
+        },
+        {
+          "status": 409,
+          "key": "max_level",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "max_level", "message": "already at the highest level" }
+          }
+        },
+        {
+          "status": 402,
+          "key": "insufficient_funds",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "insufficient_funds", "message": "not enough coins", "currency": "coins" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/economy/upgrade\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{\"id\":\"speed\"}'"
+    },
+    {
+      "action": "POST:gacha",
+      "method": "POST",
+      "path": "/v1/{game_uid}/economy/gacha",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": {}
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "reward": { "coins": 50 },
+            "wallet": { "coins": 370, "gems": 0 }
+          },
+          "server_time": 1764300000,
+          "state_version": 6
+        }
+      },
+      "errors": [
+        {
+          "status": 402,
+          "key": "insufficient_funds",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "insufficient_funds", "message": "not enough gems", "currency": "gems" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/economy/gacha\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{}'"
+    },
+    {
+      "action": "POST:settle",
+      "method": "POST",
+      "path": "/v1/{game_uid}/economy/settle",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": { "coins": 120, "gems": 0 }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "granted": { "coins": 120 },
+            "wallet": { "coins": 490 }
+          },
+          "server_time": 1764300000,
+          "state_version": 7
+        }
+      },
+      "errors": [
+        {
+          "status": 400,
+          "key": "bad_request",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "bad_request", "message": "coins must be at least 0" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/economy/settle\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{\"coins\":120}'"
+    }
+  ],
+  "internal_actions": [
+    {
+      "action": "CALL:grant",
+      "method": "CALL",
+      "target": "economy/grant",
+      "body": { "currency": "coins", "amount": 50 },
+      "success": { "ok": true, "data": { "wallet": { "coins": 540 } }, "server_time": 1764300000 },
+      "errors": [
+        { "status": 404, "key": "unknown_item" },
+        { "status": 400, "key": "unknown_currency" },
+        { "status": 400, "key": "bad_request" }
+      ]
+    },
+    {
+      "action": "CALL:debit",
+      "method": "CALL",
+      "target": "economy/debit",
+      "body": { "currency": "coins", "amount": 50 },
+      "success": { "ok": true, "data": { "wallet": { "coins": 490 } }, "server_time": 1764300000 },
+      "errors": [
+        { "status": 400, "key": "bad_request" },
+        { "status": 402, "key": "insufficient_funds" }
+      ]
+    },
+    {
+      "action": "CALL:merge",
+      "method": "CALL",
+      "target": "economy/merge",
+      "body": { "from": "guest_123", "to": "user_456" },
+      "success": { "ok": true, "data": { "merged": true }, "server_time": 1764300000 }
+    }
+  ]
+}

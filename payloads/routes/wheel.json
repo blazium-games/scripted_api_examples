@@ -1,0 +1,116 @@
+{
+  "feature": "wheel",
+  "source": "base/wheel.luau",
+  "routes": [
+    {
+      "action": "GET:status",
+      "method": "GET",
+      "path": "/v1/{game_uid}/wheel/status",
+      "caller": "user",
+      "request": {
+        "headers": { "Authorization": "Bearer <player-token>" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "free_spins": 1,
+            "extra_cost": { "gems": 5 },
+            "extra_left": 1,
+            "slices": [
+              { "weight": 30, "reward": { "coins": 25 } },
+              { "weight": 25, "reward": { "coins": 50 } }
+            ]
+          },
+          "server_time": 1764300000,
+          "state_version": 0
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        }
+      ],
+      "curl": "curl -sS \"https://api.example.invalid/v1/my-game/wheel/status\" -H \"Authorization: Bearer <player-token>\""
+    },
+    {
+      "action": "POST:spin",
+      "method": "POST",
+      "path": "/v1/{game_uid}/wheel/spin",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": {}
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "free_spins": 0,
+            "extra_cost": { "gems": 5 },
+            "extra_left": 1,
+            "slices": [{ "weight": 30, "reward": { "coins": 25 } }],
+            "slice": 1,
+            "reward": { "coins": 25 },
+            "paid": false,
+            "missing": []
+          },
+          "server_time": 1764300000,
+          "state_version": 1
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        },
+        {
+          "status": 402,
+          "key": "insufficient_funds",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "insufficient_funds", "message": "not enough gems", "currency": "gems" }
+          }
+        },
+        {
+          "status": 403,
+          "key": "plan_limit",
+          "envelope": {
+            "ok": false,
+            "error": {
+              "key": "plan_limit",
+              "message": "no spins left today",
+              "limit": 1,
+              "limit_key": "extra_spins",
+              "upgrade": "https://blazium.games/pricing"
+            }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/wheel/spin\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{}'"
+    }
+  ],
+  "internal_actions": [
+    {
+      "action": "CALL:merge",
+      "method": "CALL",
+      "target": "wheel/merge",
+      "body": { "from": "guest_123", "to": "user_456" },
+      "success": { "ok": true, "data": { "merged": true }, "server_time": 1764300000 }
+    }
+  ]
+}

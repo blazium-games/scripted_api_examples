@@ -1,0 +1,17 @@
+{
+  "languageMode": "nonstrict",
+  "globals": [
+    "data",
+    "board",
+    "secrets",
+    "config",
+    "progress",
+    "items",
+    "webhook",
+    "lobby",
+    "log",
+    "api",
+    "std",
+    "t"
+  ]
+}

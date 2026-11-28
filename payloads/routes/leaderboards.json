@@ -1,0 +1,289 @@
+{
+  "feature": "leaderboards",
+  "source": "base/leaderboards.luau",
+  "routes": [
+    {
+      "action": "GET:top",
+      "method": "GET",
+      "path": "/v1/{game_uid}/leaderboards/top",
+      "caller": "anonymous",
+      "request": {
+        "query": { "board": "main", "n": "10", "offset": "1" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "board": "main",
+            "entries": [
+              { "rank": 1, "user": "user_456", "score": 1200 }
+            ],
+            "count": 1
+          },
+          "server_time": 1764300000
+        }
+      },
+      "errors": [
+        {
+          "status": 404,
+          "key": "unknown_board",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unknown_board", "message": "no such board" }
+          }
+        }
+      ],
+      "curl": "curl -sS \"https://api.example.invalid/v1/my-game/leaderboards/top?board=main&n=10\""
+    },
+    {
+      "action": "GET:around",
+      "method": "GET",
+      "path": "/v1/{game_uid}/leaderboards/around",
+      "caller": "user",
+      "request": {
+        "headers": { "Authorization": "Bearer <player-token>" },
+        "query": { "board": "main", "n": "5" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "board": "main",
+            "me": { "rank": 1, "score": 1200 },
+            "entries": [
+              { "rank": 1, "user": "user_456", "score": 1200 }
+            ]
+          },
+          "server_time": 1764300000
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        },
+        {
+          "status": 404,
+          "key": "unknown_board",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unknown_board", "message": "no such board" }
+          }
+        }
+      ],
+      "curl": "curl -sS \"https://api.example.invalid/v1/my-game/leaderboards/around?board=main&n=5\" -H \"Authorization: Bearer <player-token>\""
+    },
+    {
+      "action": "GET:profile",
+      "method": "GET",
+      "path": "/v1/{game_uid}/leaderboards/profile",
+      "caller": "anonymous",
+      "request": {
+        "query": { "board": "main", "user": "user_456" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "board": "main",
+            "user": "user_456",
+            "rank": { "rank": 1, "score": 1200 },
+            "details": { "score": 1200, "details": { "stage": 4 }, "at": 1764300000 }
+          },
+          "server_time": 1764300000
+        }
+      },
+      "errors": [
+        {
+          "status": 404,
+          "key": "unknown_board",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unknown_board", "message": "no such board" }
+          }
+        },
+        {
+          "status": 400,
+          "key": "bad_request",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "bad_request", "message": "name a user" }
+          }
+        }
+      ],
+      "curl": "curl -sS \"https://api.example.invalid/v1/my-game/leaderboards/profile?board=main&user=user_456\""
+    },
+    {
+      "action": "GET:daily_seed",
+      "method": "GET",
+      "path": "/v1/{game_uid}/leaderboards/daily_seed",
+      "caller": "anonymous",
+      "request": {},
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "day": 20420,
+            "seed": 3182940211,
+            "resets_in": 43200
+          },
+          "server_time": 1764300000
+        }
+      },
+      "errors": [],
+      "curl": "curl -sS \"https://api.example.invalid/v1/my-game/leaderboards/daily_seed\""
+    },
+    {
+      "action": "POST:start_run",
+      "method": "POST",
+      "path": "/v1/{game_uid}/leaderboards/start_run",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": { "board": "main" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "run_ticket": "a1b2c3d4e5f60708",
+            "board": "main",
+            "seed": 3182940211
+          },
+          "server_time": 1764300000,
+          "state_version": 1
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        },
+        {
+          "status": 404,
+          "key": "unknown_board",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unknown_board", "message": "no such board" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/leaderboards/start_run\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{\"board\":\"main\"}'"
+    },
+    {
+      "action": "POST:submit",
+      "method": "POST",
+      "path": "/v1/{game_uid}/leaderboards/submit",
+      "caller": "service",
+      "request": {
+        "headers": {
+          "X-Sapi-Key": "<service-key>",
+          "X-Sapi-User": "user_456",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "board": "main",
+          "score": 1200,
+          "run_ticket": "a1b2c3d4e5f60708",
+          "details": { "stage": 4 }
+        }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "board": "main",
+            "rank": { "rank": 1, "score": 1200 }
+          },
+          "server_time": 1764300010,
+          "state_version": 2
+        }
+      },
+      "errors": [
+        {
+          "status": 403,
+          "key": "forbidden",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "forbidden", "message": "scores are submitted by the game server" }
+          }
+        },
+        {
+          "status": 400,
+          "key": "bad_request",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "bad_request", "message": "a game server must name the player (X-Sapi-User)" }
+          }
+        },
+        {
+          "status": 404,
+          "key": "unknown_board",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unknown_board", "message": "no such board" }
+          }
+        },
+        {
+          "status": 422,
+          "key": "score_out_of_range",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "score_out_of_range", "message": "the score is outside what this board accepts" }
+          }
+        },
+        {
+          "status": 409,
+          "key": "bad_ticket",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "bad_ticket", "message": "start a run before you submit" }
+          }
+        },
+        {
+          "status": 409,
+          "key": "stale",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "stale", "message": "that run ticket has expired" }
+          }
+        },
+        {
+          "status": 422,
+          "key": "too_fast",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "too_fast", "message": "that run finished faster than is possible" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/leaderboards/submit\" -H \"X-Sapi-Key: <service-key>\" -H \"X-Sapi-User: user_456\" -H \"Content-Type: application/json\" -d '{\"board\":\"main\",\"score\":1200,\"run_ticket\":\"a1b2c3d4e5f60708\"}'"
+    }
+  ],
+  "internal_actions": [
+    {
+      "action": "CALL:merge",
+      "method": "CALL",
+      "target": "leaderboards/merge",
+      "body": { "from": "guest_123", "to": "user_456" },
+      "success": { "ok": true, "data": { "merged": true }, "server_time": 1764300000 }
+    }
+  ]
+}

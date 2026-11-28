@@ -1,0 +1,179 @@
+{
+  "feature": "meta",
+  "source": "base/meta.luau",
+  "routes": [
+    {
+      "action": "GET:status",
+      "method": "GET",
+      "path": "/v1/{game_uid}/meta/status",
+      "caller": "user",
+      "request": {
+        "headers": { "Authorization": "Bearer <player-token>" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "stats": { "wins": 1 },
+            "bounties": [
+              {
+                "id": "first_win",
+                "stat": "wins",
+                "target": 1,
+                "progress": 1,
+                "done": true,
+                "claimed": false,
+                "reward": { "coins": 100 }
+              }
+            ],
+            "points": 120,
+            "rank": "Silver",
+            "rank_index": 2,
+            "next_rank": "Gold",
+            "next_rank_points": 300
+          },
+          "server_time": 1764300000,
+          "state_version": 1
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        }
+      ],
+      "curl": "curl -sS \"https://api.example.invalid/v1/my-game/meta/status\" -H \"Authorization: Bearer <player-token>\""
+    },
+    {
+      "action": "POST:claim_bounty",
+      "method": "POST",
+      "path": "/v1/{game_uid}/meta/claim_bounty",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": { "id": "first_win" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "stats": { "wins": 1 },
+            "bounties": [],
+            "points": 120,
+            "rank": "Silver",
+            "rank_index": 2,
+            "next_rank": "Gold",
+            "next_rank_points": 300,
+            "reward": { "coins": 100 },
+            "missing": []
+          },
+          "server_time": 1764300000,
+          "state_version": 2
+        }
+      },
+      "errors": [
+        {
+          "status": 409,
+          "key": "not_done",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "not_done", "message": "this bounty is not finished" }
+          }
+        },
+        {
+          "status": 409,
+          "key": "already_claimed",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "already_claimed", "message": "this bounty was already claimed" }
+          }
+        },
+        {
+          "status": 404,
+          "key": "unknown_bounty",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unknown_bounty", "message": "no such bounty" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/meta/claim_bounty\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{\"id\":\"first_win\"}'"
+    },
+    {
+      "action": "POST:sync_rank",
+      "method": "POST",
+      "path": "/v1/{game_uid}/meta/sync_rank",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": {}
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "stats": {},
+            "bounties": [],
+            "points": 120,
+            "rank": "Silver",
+            "rank_index": 2,
+            "next_rank": "Gold",
+            "next_rank_points": 300,
+            "promoted": true
+          },
+          "server_time": 1764300000,
+          "state_version": 3
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/meta/sync_rank\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{}'"
+    }
+  ],
+  "internal_actions": [
+    {
+      "action": "CALL:record",
+      "method": "CALL",
+      "target": "meta/record",
+      "body": { "stat": "wins", "value": 1, "mode": "add" },
+      "success": { "ok": true, "data": { "stat": "wins", "value": 1 }, "server_time": 1764300000 },
+      "errors": [{ "status": 400, "key": "bad_request" }]
+    },
+    {
+      "action": "CALL:add_points",
+      "method": "CALL",
+      "target": "meta/add_points",
+      "body": { "points": 120 },
+      "success": { "ok": true, "data": { "points": 120, "rank": "Silver" }, "server_time": 1764300000 },
+      "errors": [{ "status": 400, "key": "bad_request" }]
+    },
+    {
+      "action": "CALL:merge",
+      "method": "CALL",
+      "target": "meta/merge",
+      "body": { "from": "guest_123", "to": "user_456" },
+      "success": { "ok": true, "data": { "merged": true }, "server_time": 1764300000 }
+    }
+  ]
+}

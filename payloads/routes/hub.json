@@ -1,0 +1,123 @@
+{
+  "feature": "hub",
+  "source": "base/hub.luau",
+  "routes": [
+    {
+      "action": "GET:bootstrap",
+      "method": "GET",
+      "path": "/v1/{game_uid}/hub/bootstrap",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>"
+        },
+        "query": {}
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "features": {
+              "economy": {
+                "wallet": { "coins": 50 },
+                "owned": {},
+                "boosters": {},
+                "equipped": {},
+                "upgrades": {},
+                "platform_items": []
+              },
+              "daily": {
+                "claimable": true,
+                "streak": 0,
+                "best": 0,
+                "next_streak": 1,
+                "next_reward": { "coins": 50 },
+                "ladder_index": 1,
+                "next_claim_in": 0,
+                "dispensers": {
+                  "free_chest": { "ready": true, "ready_in": 0 }
+                }
+              }
+            },
+            "enabled": ["economy", "daily"],
+            "absent": ["lives", "wheel", "chests", "quests", "meta", "competitions", "leaderboards"],
+            "plan": "free",
+            "channel": "stable"
+          },
+          "server_time": 1764300000
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        }
+      ],
+      "curl": "curl -sS \"https://api.example.invalid/v1/my-game/hub/bootstrap\" -H \"Authorization: Bearer <player-token>\""
+    },
+    {
+      "action": "POST:merge",
+      "method": "POST",
+      "path": "/v1/{game_uid}/hub/merge",
+      "caller": "service",
+      "request": {
+        "headers": {
+          "X-Sapi-Key": "<service-key>",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "from": "guest_123",
+          "to": "user_456"
+        }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "merged": ["economy", "daily"],
+            "skipped": ["lives", "wheel", "chests", "quests", "meta", "competitions", "leaderboards"]
+          },
+          "server_time": 1764300000
+        }
+      },
+      "errors": [
+        {
+          "status": 403,
+          "key": "forbidden",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "forbidden", "message": "this action is internal" }
+          }
+        },
+        {
+          "status": 400,
+          "key": "bad_request",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "bad_request", "message": "from and to must be two different player ids" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/hub/merge\" -H \"X-Sapi-Key: <service-key>\" -H \"Content-Type: application/json\" -d '{\"from\":\"guest_123\",\"to\":\"user_456\"}'"
+    }
+  ],
+  "internal_actions": [
+    {
+      "action": "CALL:merge",
+      "method": "CALL",
+      "target": "hub/merge",
+      "body": { "from": "guest_123", "to": "user_456" },
+      "success": {
+        "ok": true,
+        "data": { "merged": ["economy", "daily"], "skipped": [] },
+        "server_time": 1764300000
+      }
+    }
+  ]
+}

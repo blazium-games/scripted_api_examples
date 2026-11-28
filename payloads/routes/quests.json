@@ -1,0 +1,173 @@
+{
+  "feature": "quests",
+  "source": "base/quests.luau",
+  "routes": [
+    {
+      "action": "GET:status",
+      "method": "GET",
+      "path": "/v1/{game_uid}/quests/status",
+      "caller": "user",
+      "request": {
+        "headers": { "Authorization": "Bearer <player-token>" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "daily": [
+              {
+                "id": "play_3",
+                "event": "run_finished",
+                "target": 3,
+                "progress": 1,
+                "done": false,
+                "claimed": false,
+                "reward": { "coins": 50 }
+              }
+            ],
+            "weekly": [
+              {
+                "id": "play_20",
+                "event": "run_finished",
+                "target": 20,
+                "progress": 1,
+                "done": false,
+                "claimed": false,
+                "reward": { "gems": 2 }
+              }
+            ]
+          },
+          "server_time": 1764300000,
+          "state_version": 1
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        }
+      ],
+      "curl": "curl -sS \"https://api.example.invalid/v1/my-game/quests/status\" -H \"Authorization: Bearer <player-token>\""
+    },
+    {
+      "action": "POST:progress",
+      "method": "POST",
+      "path": "/v1/{game_uid}/quests/progress",
+      "caller": "service",
+      "request": {
+        "headers": {
+          "X-Sapi-Key": "<service-key>",
+          "X-Sapi-User": "user_456",
+          "Content-Type": "application/json"
+        },
+        "body": { "event": "run_finished", "amount": 1 }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "daily": [],
+            "weekly": []
+          },
+          "server_time": 1764300000,
+          "state_version": 2
+        }
+      },
+      "errors": [
+        {
+          "status": 403,
+          "key": "forbidden",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "forbidden", "message": "this action is for game servers" }
+          }
+        },
+        {
+          "status": 400,
+          "key": "bad_request",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "bad_request", "message": "a game server must name the player (X-Sapi-User)" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/quests/progress\" -H \"X-Sapi-Key: <service-key>\" -H \"X-Sapi-User: user_456\" -H \"Content-Type: application/json\" -d '{\"event\":\"run_finished\",\"amount\":1}'"
+    },
+    {
+      "action": "POST:claim",
+      "method": "POST",
+      "path": "/v1/{game_uid}/quests/claim",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": { "id": "play_3" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "daily": [],
+            "weekly": [],
+            "reward": { "coins": 50 },
+            "missing": []
+          },
+          "server_time": 1764300000,
+          "state_version": 3
+        }
+      },
+      "errors": [
+        {
+          "status": 409,
+          "key": "not_done",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "not_done", "message": "this quest is not finished" }
+          }
+        },
+        {
+          "status": 409,
+          "key": "already_claimed",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "already_claimed", "message": "this quest was already claimed" }
+          }
+        },
+        {
+          "status": 404,
+          "key": "unknown_quest",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unknown_quest", "message": "that quest is not active today" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/quests/claim\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{\"id\":\"play_3\"}'"
+    }
+  ],
+  "internal_actions": [
+    {
+      "action": "CALL:event",
+      "method": "CALL",
+      "target": "quests/event",
+      "body": { "event": "run_finished", "amount": 1 },
+      "success": { "ok": true, "data": { "daily": [], "weekly": [] }, "server_time": 1764300000 }
+    },
+    {
+      "action": "CALL:merge",
+      "method": "CALL",
+      "target": "quests/merge",
+      "body": { "from": "guest_123", "to": "user_456" },
+      "success": { "ok": true, "data": { "merged": true }, "server_time": 1764300000 }
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "feature": "lives",
+  "source": "base/lives.luau",
+  "routes": [
+    {
+      "action": "GET:status",
+      "method": "GET",
+      "path": "/v1/{game_uid}/lives/status",
+      "caller": "user",
+      "request": {
+        "headers": { "Authorization": "Bearer <player-token>" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "lives": 5,
+            "max": 5,
+            "unlimited": false,
+            "unlimited_left": 0,
+            "next_in": 0,
+            "gifts_sent_today": 0
+          },
+          "server_time": 1764300000,
+          "state_version": 0
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        }
+      ],
+      "curl": "curl -sS \"https://api.example.invalid/v1/my-game/lives/status\" -H \"Authorization: Bearer <player-token>\""
+    },
+    {
+      "action": "POST:spend",
+      "method": "POST",
+      "path": "/v1/{game_uid}/lives/spend",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": {}
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "lives": 4,
+            "max": 5,
+            "unlimited": false,
+            "unlimited_left": 0,
+            "next_in": 1800,
+            "gifts_sent_today": 0
+          },
+          "server_time": 1764300000,
+          "state_version": 1
+        }
+      },
+      "errors": [
+        {
+          "status": 402,
+          "key": "no_lives",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "no_lives", "message": "no lives left", "next_in": 1200 }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/lives/spend\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{}'"
+    },
+    {
+      "action": "POST:refill",
+      "method": "POST",
+      "path": "/v1/{game_uid}/lives/refill",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": {}
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "lives": 5,
+            "max": 5,
+            "unlimited": false,
+            "unlimited_left": 0,
+            "next_in": 0,
+            "gifts_sent_today": 0
+          },
+          "server_time": 1764300000,
+          "state_version": 2
+        }
+      },
+      "errors": [
+        {
+          "status": 409,
+          "key": "already_full",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "already_full", "message": "lives are already full" }
+          }
+        },
+        {
+          "status": 402,
+          "key": "insufficient_funds",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "insufficient_funds", "message": "not enough coins", "currency": "coins" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/lives/refill\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{}'"
+    },
+    {
+      "action": "POST:continue",
+      "method": "POST",
+      "path": "/v1/{game_uid}/lives/continue",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": {}
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": {
+            "continued": true,
+            "cost": { "gems": 1 }
+          },
+          "server_time": 1764300000
+        }
+      },
+      "errors": [
+        {
+          "status": 402,
+          "key": "insufficient_funds",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "insufficient_funds", "message": "not enough gems", "currency": "gems" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/lives/continue\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{}'"
+    },
+    {
+      "action": "POST:gift_send",
+      "method": "POST",
+      "path": "/v1/{game_uid}/lives/gift_send",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": { "to": "friend_789" }
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": { "sent": true, "gifts_sent_today": 1 },
+          "server_time": 1764300000,
+          "state_version": 3
+        }
+      },
+      "errors": [
+        {
+          "status": 400,
+          "key": "self_gift",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "self_gift", "message": "you cannot send a heart to yourself" }
+          }
+        },
+        {
+          "status": 403,
+          "key": "plan_limit",
+          "envelope": {
+            "ok": false,
+            "error": {
+              "key": "plan_limit",
+              "message": "you have sent all of today's hearts",
+              "limit": 5,
+              "limit_key": "gifts_per_day",
+              "upgrade": "https://blazium.games/pricing"
+            }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/lives/gift_send\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{\"to\":\"friend_789\"}'"
+    },
+    {
+      "action": "POST:gift_claim",
+      "method": "POST",
+      "path": "/v1/{game_uid}/lives/gift_claim",
+      "caller": "user",
+      "request": {
+        "headers": {
+          "Authorization": "Bearer <player-token>",
+          "Content-Type": "application/json"
+        },
+        "body": {}
+      },
+      "success": {
+        "status": 200,
+        "envelope": {
+          "ok": true,
+          "data": { "claimed": 1, "lives": 5 },
+          "server_time": 1764300000,
+          "state_version": 4
+        }
+      },
+      "errors": [
+        {
+          "status": 401,
+          "key": "unauthorized",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "unauthorized", "message": "this action needs a signed-in player" }
+          }
+        }
+      ],
+      "curl": "curl -sS -X POST \"https://api.example.invalid/v1/my-game/lives/gift_claim\" -H \"Authorization: Bearer <player-token>\" -H \"Content-Type: application/json\" -d '{}'"
+    }
+  ],
+  "internal_actions": [
+    {
+      "action": "CALL:grant",
+      "method": "CALL",
+      "target": "lives/grant",
+      "body": { "n": 1, "unlimited_sec": 0 },
+      "success": { "ok": true, "data": { "lives": 5, "max": 5 }, "server_time": 1764300000 }
+    },
+    {
+      "action": "CALL:merge",
+      "method": "CALL",
+      "target": "lives/merge",
+      "body": { "from": "guest_123", "to": "user_456" },
+      "success": { "ok": true, "data": { "merged": true }, "server_time": 1764300000 }
+    }
+  ]
+}

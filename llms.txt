@@ -1,0 +1,59 @@
+# Blazium Scripted API Examples
+
+> Public, copy-and-adapt Luau logic packs, recipes, payload contracts, and type definitions for the Blazium Games Scripted API (`games_sapi`).
+
+## Core docs & agent rules
+
+- [README.md](README.md): Repository map, quickstart, Luau 0.743 checks, recipes list, and unsupported capabilities (`inbox`, `profiles`, `lobby_data`).
+- [AGENTS.md](AGENTS.md): Rules for AI agents authoring Scripted API Luau packs (sandbox bans, manifest `uses` and `data`, `http.allow`, plan limits, `t` test helper).
+- [CONTRIBUTING.md](CONTRIBUTING.md): PR checklist and `games_sapi` sync workflow.
+- [SECURITY.md](SECURITY.md): Private vulnerability reporting policy.
+- [types/sapi.d.luau](types/sapi.d.luau): Luau type definitions for `luau-lsp`.
+
+## Mirrored Base Pack (`base/`)
+
+- [base/README.md](base/README.md): Overview of the ten ready-made base features and `lib/` modules.
+- [base/SOURCE.json](base/SOURCE.json): Pinned upstream `games_sapi` commit SHA and file hashes.
+- [base/lib/README.md](base/lib/README.md): Shared `router`, `guard`, `state`, `plan`, and `reward` modules.
+- [base/hub/README.md](base/hub/README.md): `hub` session bootstrap and guest-account merge.
+- [base/daily/README.md](base/daily/README.md): `daily` reward ladder, streaks, and dispensers.
+- [base/wheel/README.md](base/wheel/README.md): `wheel` weighted lucky spin.
+- [base/chests/README.md](base/chests/README.md): `chests` star milestones.
+- [base/quests/README.md](base/quests/README.md): `quests` deterministic daily/weekly rotation.
+- [base/leaderboards/README.md](base/leaderboards/README.md): `leaderboards` boards, daily seed, and run tickets.
+- [base/competitions/README.md](base/competitions/README.md): `competitions` weekly brackets.
+- [base/economy/README.md](base/economy/README.md): `economy` wallets, shop, boosters, upgrades, gacha, and run settlement.
+- [base/lives/README.md](base/lives/README.md): `lives` regenerating energy and heart gifts.
+- [base/meta/README.md](base/meta/README.md): `meta` achievement bounties and rank ladder.
+
+## Payloads (`payloads/`)
+
+- [payloads/README.md](payloads/README.md): Envelope format, headers, and links to per-route JSON contracts.
+- [payloads/errors.json](payloads/errors.json): Platform error codes `4300` through `4324` with examples.
+
+## Recipes (`examples/`)
+
+- [examples/starter/README.md](examples/starter/README.md): Upstream starter pack.
+- [examples/hello/README.md](examples/hello/README.md): Minimal anonymous `GET` endpoint.
+- [examples/submit-score/README.md](examples/submit-score/README.md): Validated `POST` score submission.
+- [examples/leaderboard/README.md](examples/leaderboard/README.md): Reading `top`, `rank`, `around`, and `count`.
+- [examples/daily-reset/README.md](examples/daily-reset/README.md): UTC cron schedule and `board:reset()`.
+- [examples/idempotent-claim/README.md](examples/idempotent-claim/README.md): `Idempotency-Key` and `data.user:cas`.
+- [examples/secrets-and-config/README.md](examples/secrets-and-config/README.md): `config.get` and `secrets.get`.
+- [examples/rate-limiting/README.md](examples/rate-limiting/README.md): Manifest `rate` and `std.ratelimit`.
+- [examples/outbound-http/README.md](examples/outbound-http/README.md): `api.http` allowlist and errors.
+- [examples/api-call/README.md](examples/api-call/README.md): Intra-pack `api.call` composition.
+- [examples/internal-only/README.md](examples/internal-only/README.md): `CALL:*` + `guard.internal` internal logic.
+- [examples/webhook-send/README.md](examples/webhook-send/README.md): Signed `webhook.send` delivery.
+- [examples/progress-and-stats/README.md](examples/progress-and-stats/README.md): `progress.unlock`, `stat`, and `event`.
+- [examples/items-grant-and-list/README.md](examples/items-grant-and-list/README.md): `items.grant` and `items.list`.
+- [examples/lobby-calls/README.md](examples/lobby-calls/README.md): `lobby.*` bridges and `games_slobby` counterpart.
+- [examples/extend-base-feature/README.md](examples/extend-base-feature/README.md): Extending `daily` reward tables.
+- [examples/custom-feature/README.md](examples/custom-feature/README.md): Adding a `crafting` feature using `base/lib/`.
+
+## Platform Docs
+
+- [Scripted API Guide](https://docs.blazium.games/docs/scripted-api)
+- [Scripted API Reference](https://docs.blazium.games/docs/scripted-api-reference)
+- [Scripted API Features](https://docs.blazium.games/docs/scripted-api-features)
+- [Multiplayer & Lobby Data](https://docs.blazium.games/docs/multiplayer#lobby-data)
