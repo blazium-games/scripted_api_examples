@@ -4,7 +4,7 @@
 
 export type SapiError = { ok: boolean, code: string, message: string, scope: string? }
 
-export type SapiUser = { id: string, username: string, avatar_url: string, owns_game: boolean }
+export type SapiUser = { id: string, username: string, avatar_url: string, owns_game: boolean, guest: boolean? }
 
 export type SapiRequest = {
 	method: string,
@@ -14,7 +14,7 @@ export type SapiRequest = {
 	channel: string,
 	request_id: string,
 	ip: string,
-	caller: "anonymous" | "user" | "service" | "signed" | "schedule" | "admin" | "test" | "platform",
+	caller: "anonymous" | "user" | "guest" | "service" | "signed" | "schedule" | "admin" | "test" | "platform",
 	plan: "free" | "premium" | "business",
 	query: { [string]: string },
 	headers: { [string]: string },
