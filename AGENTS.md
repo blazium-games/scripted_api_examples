@@ -31,7 +31,7 @@ Respect the hard ceilings for the target plan (`free`, `premium` = Grow, `busine
 
 | Limit | Free | Grow (`premium`) | Scale (`business`) |
 |---|---|---|---|
-| Pack size / logic files | 256 KiB / 20 files | 2 MiB / 100 files | 8 MiB / 250 files |
+| Pack size / logic files | 1 MiB / 64 files | 4 MiB / 200 files | 16 MiB / 500 files |
 | Value size | 4 KiB | 32 KiB | 128 KiB |
 | Global data | 256 KiB, 250 keys | 4 MiB, 4,000 keys | 16 MiB, 16,000 keys |
 | Channel data | 256 KiB, 250 keys (2 channels) | 2 MiB, 2,000 keys (8 channels) | 8 MiB, 8,000 keys (25 channels) |
@@ -40,10 +40,10 @@ Respect the hard ceilings for the target plan (`free`, `premium` = Grow, `busine
 | Requests / min (game / player) | 600 / 30 | 6,000 / 120 | 30,000 / 300 |
 | Concurrent requests | 4 | 16 | 48 |
 | Data ops per request | 16 | 64 | 128 |
-| Time / Heap per request | 250 ms / 2 MiB | 1 s / 8 MiB | 2.5 s / 16 MiB |
+| Time / Heap per request | 500 ms / 4 MiB | 1.5 s / 12 MiB | 3 s / 16 MiB |
 | Outbound HTTP (`api.http` / `webhook.send`) | 2/req, 120/hr, 3 s, 64 KiB | 4/req, 5,000/hr, 5 s, 256 KiB | 8/req, 50,000/hr, 8 s, 1 MiB |
-| Schedules (count / min interval) | 2 / 1 hour | 10 / 5 minutes | 50 / 1 minute |
-| Secrets / Config values | 5 / 50 | 25 / 500 | 100 / 2,000 |
+| Schedules (count / min interval) | 5 / 1 hour | 20 / 5 minutes | 100 / 1 minute |
+| Secrets / Config values | 10 / 100 | 50 / 1,000 | 200 / 4,000 |
 | Leaderboards (boards / entries each) | 2 / 1,000 | 20 / 50,000 | 100 / 250,000 |
 | Log retention | 1,000 lines, 1 day | 20,000 lines, 7 days | 100,000 lines, 30 days |
 
