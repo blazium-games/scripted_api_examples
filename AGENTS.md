@@ -4,6 +4,7 @@ Follow these rules whenever creating, editing, or reviewing Luau scripts in this
 
 ## 1. Runtime & Sandbox Rules
 
+- **Custom endpoints vs features**: add a custom route with `chauffeur sapi logic add <name>` (see `examples/custom-endpoint`). Never give a custom file a feature id as its name (`hub`, `daily`, `wheel`, `chests`, `quests`, `leaderboards`, `competitions`, `economy`, `lives`, `meta`): such a file is switched on and off by that feature. Use `chauffeur sapi feature add` for the features and `chauffeur sapi call` to smoke-test a route with a game server key.
 - **Luau only**: top-level files are HTTP routes (`1-64` chars of `a-z 0-9 _ -`); files in folders (such as `lib/`) are modules loaded with `require("lib.name")`; `*.test.luau` files are test suites and are never served over HTTP.
 - **Forbidden globals & APIs**: `os`, `debug`, `loadstring`, `getfenv`, `setfenv`, `collectgarbage`, and `newproxy` are removed and rejected by static linting. There is no filesystem access.
 - **Time, crypto, validation**: use `std.time`, `std.crypto`, `std.random`, `std.validate`, `std.ratelimit`, `std.json` / `api.json`, and `log`.
