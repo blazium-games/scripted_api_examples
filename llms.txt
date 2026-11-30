@@ -50,6 +50,7 @@
 - [examples/lobby-calls/README.md](examples/lobby-calls/README.md): `lobby.*` bridges and `games_slobby` counterpart.
 - [examples/extend-base-feature/README.md](examples/extend-base-feature/README.md): Extending `daily` reward tables.
 - [examples/custom-feature/README.md](examples/custom-feature/README.md): Adding a `crafting` feature using `base/lib/`.
+- [examples/custom-endpoint/README.md](examples/custom-endpoint/README.md): A custom route that is not a feature (`emote`), scaffolded by `chauffeur sapi logic add`, called by `chauffeur sapi call`; never name it after a feature id.
 
 ## Platform Docs
 
