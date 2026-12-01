@@ -11,9 +11,10 @@ Follow these rules whenever creating, editing, or reviewing Luau scripts in this
 
 ## 2. Manifest Declarations (`return { ... }`)
 
-Every top-level logic file must return a manifest table with `handler` and only known keys (`auth`, `methods`, `data`, `uses`, `rate`, `schedule`, `http`, `signed`, `description`):
+Every top-level logic file must return a manifest table with `handler` and only known keys (`auth`, `methods`, `data`, `uses`, `rate`, `schedule`, `http`, `signed`, `payment`, `description`):
 
 - **Declare every bridge in `uses`**: `boards`, `secrets`, `progress`, `items`, `http`, `webhook`, `lobby`. Undeclared access raises `not_declared`.
+- **Metered HTTP 402 & Payment Channels (`payment`)**: set `payment = { price_cents = 5, mode = "402" }` (`price_cents` 1–50000; `mode` `"402"` or `"channel"`) to require MPP, x402 V2, or Solana Payment Channel settlement before `handler` executes (see `examples/paid-endpoint`). Verified settlement metadata is passed via `req.headers["x-payment-*"]`.
 - **Only use bridges present in `types/sapi.d.luau`**: verify every global and method against [`types/sapi.d.luau`](./types/sapi.d.luau) before writing code.
 - **Declare every `data` scope**: `data = { read = { "global", "channel", "user" }, write = { "user" } }`. Write implies read. Undeclared scope access raises `not_declared`.
 - **HTTPS allowlist required**: any logic with `"http"` or `"webhook"` in `uses` must declare `http = { allow = { "api.example.invalid" } }`. Plain `http://` and private/loopback/reserved IPs are rejected.

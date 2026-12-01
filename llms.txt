@@ -51,6 +51,7 @@
 - [examples/extend-base-feature/README.md](examples/extend-base-feature/README.md): Extending `daily` reward tables.
 - [examples/custom-feature/README.md](examples/custom-feature/README.md): Adding a `crafting` feature using `base/lib/`.
 - [examples/custom-endpoint/README.md](examples/custom-endpoint/README.md): A custom route that is not a feature (`emote`), scaffolded by `chauffeur sapi logic add`, called by `chauffeur sapi call`; never name it after a feature id.
+- [examples/paid-endpoint/README.md](examples/paid-endpoint/README.md): Metered HTTP `402` (MPP + x402 V2) and Solana Payment Channel route using `payment = { price_cents, mode }`.
 
 ## Platform Docs
 

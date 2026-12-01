@@ -1,6 +1,6 @@
 {
   "branch": "master",
-  "commit": "98c95cbfe813e282bfa337dd17e803ab69762c6f",
+  "commit": "e2587097cbb912739e43e2ff1bf6aafe6a03856e",
   "files": {
     "chests.luau": "612dce82ae05eec3203df033b547e1c8f91d63be73a67bd8d05676bd0d237ba3",
     "chests.test.luau": "3ae7d7cbc686c3516b175fe96a56add49cbc8b9682d11c12de1b8957aa1dfd03",
@@ -8,8 +8,9 @@
     "competitions.test.luau": "eb66411242524bc774c268eb57f6d19507e00651eb0f94143e2574a5d418a48c",
     "daily.luau": "86d7b246a6c9b232b95dd5b4fe8b09f7f9d86ed32a4b5749c9c2c5fe0a9f1fb2",
     "daily.test.luau": "e20e22c2c019c1f863531e4951c3631fc7c9e369786578b86f8899264b96e77e",
-    "economy.luau": "84eca00f58fceb88d6d86622bfe7afbda638c717587a9a8d84db33923811767c",
-    "economy.test.luau": "63403dccf0cea785eb64e3a92e51bec4cc9d8483495ab96236edb224cb3f7eb1",
+    "economy.luau": "cc1e0258d4ea69612e7ee3ee7d07eee12aae21f20a9e75dd623db3b74b159629",
+    "economy.test.luau": "b131918891ab8ece495760252ea1fdc1e7d9cf0da22eed08d013326293492447",
+    "economy_settle_auth.test.luau": "f1df2746b76d0b5c1189a85dee4c08e1c50f55cd1256e484dc606369e1054934",
     "hub.luau": "647adacf0c83b67fe2de73c669e9fe72ac4f3d70aa0a46d91e7724705ec58d74",
     "hub.test.luau": "7638ec2dd7bab9a1de72a80bf24e8b6091f1990fc622fe52bcc0b513cb47632e",
     "leaderboards.luau": "4db027236a1a130512f3d5e204edad5ed46be980c035e585f28731bd9fcfe47f",
@@ -19,8 +20,9 @@
     "lib/reward.luau": "5fa7d3bdd736f33419391aef5024418f5ad61f060e711d7ffc5afee461a13973",
     "lib/router.luau": "24b9552274aae5ce7793680e5b2f47a8b188cdca3ad8f1e731d433ca141876e9",
     "lib/state.luau": "7ac69c62137bd6aef649a8733ca17871005956c7055cc257342fe5bffc2870df",
-    "lives.luau": "5bfcbf91fd17bea729a5f232ca11051514bfdf6cafef360c883899eb600a5621",
+    "lives.luau": "1f949314813605430c5bfde3adc4dbda2f679a86914073c2c4c53861272e76d1",
     "lives.test.luau": "cfa5a31a75cecb51d6f689564e3258e882c3787ecd6427ebc1299b5ff1f39f7b",
+    "lives_gift_recipient.test.luau": "73248f7201b67d6c600d8410ccf6ca60de77bfb09d3a4ada7a9e21af6315552b",
     "meta.luau": "a2e5374dfdd3248b477eaa31b6bf3314e1809e3170ce1121c49e652fb6052c6e",
     "meta.test.luau": "0b3cbfab3040381e4a771ea13afc078aa2e0aec81184ed9f25a5faea92f30012",
     "quests.luau": "15ecc783a5691219bb924df3f94b4203df53069ef41d02405848564ed1277694",
@@ -31,5 +33,5 @@
   "repository": "blazium-games/games_sapi",
   "templates_path": "templates",
   "types_path": "types/sapi.d.luau",
-  "types_sha256": "0c9a922e60d17cf3a71941cf638605b2b8e3e45c5f3cf7c364c71977986caddf"
+  "types_sha256": "824a36be7f4e0557edf89c8d0c14bd2cef5b2ac343a4892295b84f3bd9cf8f67"
 }

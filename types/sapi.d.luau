@@ -1,4 +1,4 @@
--- Source: blazium-games/games_sapi@98c95cbfe813e282bfa337dd17e803ab69762c6f
+-- Source: blazium-games/games_sapi@e2587097cbb912739e43e2ff1bf6aafe6a03856e
 -- Type definitions for games_sapi logic packs. Point luau-lsp at this file:
 --   "luau-lsp.types.definitionFiles": ["types/sapi.d.luau"]
 
@@ -17,6 +17,7 @@ export type SapiRequest = {
 	caller: "anonymous" | "user" | "guest" | "service" | "signed" | "schedule" | "admin" | "test" | "platform",
 	plan: "free" | "premium" | "business",
 	query: { [string]: string },
+	-- Includes x-payment-verified, x-payment-price-cents, x-payment-protocol, x-payment-method, x-payment-ref, and x-payment-channel on paid HTTP routes.
 	headers: { [string]: string },
 	raw: string,
 	body: any,
@@ -24,6 +25,11 @@ export type SapiRequest = {
 }
 
 export type SapiResponse = { status: number, headers: { [string]: string }?, body: any }
+
+export type PaymentSpec = {
+	price_cents: number, -- 1 to 50000 ($0.01 to $500.00)
+	mode: ("402" | "channel")?, -- "402" (default, accepts MPP / x402 / Payment Channels) or "channel" (Payment Channels only)
+}
 
 export type SetOptions = { ttl: number?, sync: boolean? }
 export type ListOptions = { prefix: string?, after: string?, limit: number? }

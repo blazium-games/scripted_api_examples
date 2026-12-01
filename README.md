@@ -7,7 +7,7 @@ Copy-and-adapt Luau logic packs, recipes, route payload contracts, and type defi
 | Path | Contents |
 |---|---|
 | [`base/`](./base/README.md) | Byte-for-byte mirror of the ten ready-made base features (`hub`, `daily`, `wheel`, `chests`, `quests`, `leaderboards`, `competitions`, `economy`, `lives`, `meta`) and `lib/` helpers, with per-feature READMEs and pinned source metadata in [`base/SOURCE.json`](./base/SOURCE.json). |
-| [`examples/`](./examples/) | The starter pack plus 17 self-contained recipes—each with runnable Luau scripts, a `*.test.luau` test suite, and a README. |
+| [`examples/`](./examples/) | The starter pack plus 18 self-contained recipes—each with runnable Luau scripts, a `*.test.luau` test suite, and a README. |
 | [`payloads/`](./payloads/README.md) | Request JSON, success envelopes, feature errors, platform error codes (`4300`–`4324`), and placeholder `curl` examples for every base route. |
 | [`types/sapi.d.luau`](./types/sapi.d.luau) | Luau type definitions for `luau-lsp` (`"luau-lsp.types.definitionFiles": ["types/sapi.d.luau"]`). |
 | [`AGENTS.md`](./AGENTS.md) | Authoring rules, sandbox constraints, plan limits, and test conventions for AI agents. |
@@ -72,6 +72,7 @@ chauffeur sapi publish --dir examples/starter --channel beta --activate
 | [`extend-base-feature`](./examples/extend-base-feature/README.md) | Extending `base/daily.luau` with a custom reward table & route |
 | [`custom-feature`](./examples/custom-feature/README.md) | Writing a new `crafting` feature alongside `economy` using `base/lib/` |
 | [`custom-endpoint`](./examples/custom-endpoint/README.md) | A plain custom route with read, validated and server-only actions; scaffold with `chauffeur sapi logic add`, call with `chauffeur sapi call` |
+| [`paid-endpoint`](./examples/paid-endpoint/README.md) | Metered HTTP `402` (MPP + x402 V2) and Solana Payment Channel endpoint using `payment = { price_cents, mode }` |
 
 ## Not included
 

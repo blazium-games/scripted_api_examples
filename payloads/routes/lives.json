@@ -192,6 +192,14 @@
           }
         },
         {
+          "status": 400,
+          "key": "bad_recipient",
+          "envelope": {
+            "ok": false,
+            "error": { "key": "bad_recipient", "message": "to must be another player's id" }
+          }
+        },
+        {
           "status": 403,
           "key": "plan_limit",
           "envelope": {
